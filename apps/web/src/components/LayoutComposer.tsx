@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { resolveChannelIndex, type FcsDataset } from '@flowcyto/cyto-core';
 import { useStudio } from '../store/workspaceStore';
+import { labMode } from '../store/windowManager';
 import type { Layout, Sample, Study, View } from '../store/model';
 import type { FigureConfig } from '../workers/layout';
 import { run } from '../store/compute';
@@ -323,7 +324,7 @@ export function LayoutComposer() {
           </button>
           <button onClick={() => s.setDialog('notion')}>
             <Icon name="export" />
-            Share to Notion
+            {labMode ? 'Export local report' : 'Share to Notion'}
           </button>
         </div>
       </div>

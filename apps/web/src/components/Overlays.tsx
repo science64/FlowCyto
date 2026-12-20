@@ -6,7 +6,7 @@ import { NotionModal } from './NotionModal';
 import { AgentHubModal } from './AgentHubModal';
 import { SampleNamesModal } from './SampleNamesModal';
 import { APP_VERSION, checkDesktopUpdate, openDownloadPage } from '../store/desktop';
-import { getState, popout } from '../store/windowManager';
+import { getState, popout, labMode } from '../store/windowManager';
 import { fixtures, type Fixture } from '../store/model';
 import { FONT_PRESETS, MOD_KEY, tabs, useStudio, viewFor, type Tab } from '../store/workspaceStore';
 import { mergeGates } from '../store/gates';
@@ -94,8 +94,8 @@ export function Overlays() {
       label: 'Customize Sample Display Names…',
       run: () => s.setDialog('sample-names'),
     },
-    { section: 'Actions', label: 'Export / Publish to Notion', run: () => s.setDialog('notion') },
-    { section: 'Actions', label: 'Open AI Agent Hub & Diagnostics', run: () => s.setDialog('agent') },
+    { section: 'Actions', label: labMode ? 'Export local report' : 'Export / Publish to Notion', run: () => s.setDialog('notion') },
+    ...(labMode ? [] : [{ section: 'Actions', label: 'Open AI Agent Hub & Diagnostics', run: () => s.setDialog('agent') }]),
     { section: 'Actions', label: 'Open Bio/Cyto console', run: () => s.setConsole(true) },
     ...FONT_PRESETS.map((f) => ({
       section: 'Typography',
@@ -270,7 +270,7 @@ export function Overlays() {
         </div>
         {!isLocal && (
           <p className="smallText">
-            Switch to your own files first — uploading below starts a fresh local project separate from demo data.
+            Opening your files starts a new local project separate from the demo data.
           </p>
         )}
         <p className="importLead">
@@ -320,12 +320,13 @@ export function Overlays() {
           />
         </label>
         <p className="smallText" style={{ margin: 0 }}>
-          100% local — unpublished <code>.fcs</code> files never leave your machine. Want real public datasets to
-          stress-test? Download any study from{' '}
-          <a href="https://flowrepository.org/" target="_blank" rel="noreferrer">
-            FlowRepository
-          </a>{' '}
-          and drop the files above.
+          {labMode ? (
+            <strong>Up to 500 MB total per import. Files are read in this browser without uploading them.</strong>
+          ) : (
+            <>Files are processed locally. You can also download public datasets from{' '}
+              <a href="https://flowrepository.org/" target="_blank" rel="noreferrer">FlowRepository</a>.
+            </>
+          )}
         </p>
         {pendingMeta && (
           <div className="warnBanner" role="note" data-testid="meta-demo-confirm">
@@ -390,7 +391,7 @@ export function Overlays() {
             </label>
           </details>
         )}
-        {window.__TAURI__ && !popout && <DesktopActions />}
+        {!labMode && window.__TAURI__ && !popout && <DesktopActions />}
         <div className="demoSection">
           <div className="row spread">
             <h3>Optional Procedural Sandboxes</h3>
@@ -480,7 +481,7 @@ export function Overlays() {
     );
   }
   if (s.dialog === 'notion') return <NotionModal close={close} />;
-  if (s.dialog === 'agent') return <AgentHubModal close={close} />;
+  if (!labMode && s.dialog === 'agent') return <AgentHubModal close={close} />;
   if (s.dialog === 'guide') {
     const mod = MOD_KEY;
     return (
@@ -552,19 +553,26 @@ export function Overlays() {
               </button>
             </div>
           </div>
-          <div className="guideCard guideCardWide">
-            <strong>5. Offline Auto-Gate vs. Connect Your AI Subscription (MCP)</strong>
-            <span>
-              <b>Auto-Gate</b> runs 100% offline local heuristics (no cloud LLM) suited to standard immune panels. To use your existing Claude, Codex, or Cursor subscription on any custom panel, open <b>AI Agents · Bridge</b> in the bottom-right footer to configure the built-in 26-tool MCP server and live canvas sync.
-            </span>
-            <button
-              type="button"
-              className="flat guideJump"
-              onClick={() => s.setDialog('agent')}
-            >
-              Open AI Agent Hub (MCP) →
-            </button>
-          </div>
+          {labMode ? (
+            <div className="guideCard guideCardWide">
+              <strong>5. Lab workspace</strong>
+              <span>Analysis runs in this browser. Save your workspace before closing it. Use a separate OS account on shared computers and close all plot windows when finished.</span>
+            </div>
+          ) : (
+            <div className="guideCard guideCardWide">
+              <strong>5. Offline Auto-Gate vs. Connect Your AI Subscription (MCP)</strong>
+              <span>
+                <b>Auto-Gate</b> runs 100% offline local heuristics (no cloud LLM) suited to standard immune panels. To use your existing Claude, Codex, or Cursor subscription on any custom panel, open <b>AI Agents · Bridge</b> in the bottom-right footer to configure the built-in 26-tool MCP server and live canvas sync.
+              </span>
+              <button
+                type="button"
+                className="flat guideJump"
+                onClick={() => s.setDialog('agent')}
+              >
+                Open AI Agent Hub (MCP) →
+              </button>
+            </div>
+          )}
         </div>
         <div className="guideShortcuts">
           <span><kbd>V</kbd> Select/Drag</span>
@@ -632,6 +640,7 @@ export function AiConsoleDrawer() {
   const [pending, wait] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<{ version: string; url: string } | null>(null);
   useEffect(() => {
+    if (labMode) return;
     let active = true;
     void checkDesktopUpdate(APP_VERSION).then((res) => {
       if (active && res) setUpdateInfo(res);
@@ -678,7 +687,7 @@ export function AiConsoleDrawer() {
           </span>
           <span>·</span>
           <span>{s.data.channels.length} channels</span>
-          {updateInfo && (
+          {!labMode && updateInfo && (
             <button
               type="button"
               className="updateBadge flat"
@@ -689,16 +698,20 @@ export function AiConsoleDrawer() {
               Update available: {updateInfo.version}
             </button>
           )}
-          <button
-            type="button"
-            className="bridge flat"
-            data-testid="agent-hub-btn"
-            title="Open AI Agent Hub & Diagnostics · ws://127.0.0.1:47831"
-            onClick={() => s.setDialog('agent')}
-          >
-            <i className={s.connected ? 'online' : ''} />
-            AI Agents · Bridge {s.connected ? 'connected' : 'offline'}
-          </button>
+          {labMode ? (
+            <span className="muted">Lab · Browser only</span>
+          ) : (
+            <button
+              type="button"
+              className="bridge flat"
+              data-testid="agent-hub-btn"
+              title="Open AI Agent Hub & Diagnostics · ws://127.0.0.1:47831"
+              onClick={() => s.setDialog('agent')}
+            >
+              <i className={s.connected ? 'online' : ''} />
+              AI Agents · Bridge {s.connected ? 'connected' : 'offline'}
+            </button>
+          )}
         </div>
       </div>
       {s.consoleOpen && (

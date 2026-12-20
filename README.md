@@ -5,13 +5,13 @@
   A modern MIT-licensed alternative to FlowJo, FCS Express, Cytobank, and OMIQ — built on one deterministic scientific engine across Desktop, Web, CLI, and MCP.</p>
 
   <p>
-    <a href="https://jameshyojaelee.github.io/FlowCyto/download/"><img src="assets/btn-download.svg" alt="Download Desktop App" height="40" /></a>&nbsp;&nbsp;
+    <a href="https://science64.github.io/FlowCyto/download/"><img src="assets/btn-download.svg" alt="Download Desktop App" height="40" /></a>&nbsp;&nbsp;
     <a href="#cli--ai-agent-quickstart"><img src="assets/btn-cli.svg" alt="Install CLI & MCP" height="40" /></a>&nbsp;&nbsp;
-    <a href="https://jameshyojaelee.github.io/FlowCyto/"><img src="assets/btn-web.svg" alt="Launch Web Studio" height="40" /></a>
+    <a href="https://science64.github.io/FlowCyto/"><img src="assets/btn-web.svg" alt="Launch Web Studio" height="40" /></a>
   </p>
 
   <p>
-    <sub>Direct download: <a href="https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-macOS.dmg"><strong>Mac (.dmg)</strong></a> · <a href="https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-Windows-Setup.exe"><strong>Windows (.exe)</strong></a> · <a href="https://jameshyojaelee.github.io/FlowCyto/download/#linux"><strong>Linux (.deb / .AppImage)</strong></a> · <a href="https://github.com/jameshyojaelee/FlowCyto/releases/latest">All releases</a></sub>
+    <sub>Direct download: <a href="https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-macOS.dmg"><strong>Mac (.dmg)</strong></a> · <a href="https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-Windows-Setup.exe"><strong>Windows (.exe)</strong></a> · <a href="https://science64.github.io/FlowCyto/download/#linux"><strong>Linux (.deb / .AppImage)</strong></a> · <a href="https://github.com/science64/FlowCyto/releases/latest">All releases</a></sub>
   </p>
 
   <p>
@@ -47,9 +47,42 @@
 
 ---
 
+## Run Web Studio on a lab workstation
+
+Use Docker with Linux containers and Docker Compose v2. From the repository root, run `docker compose up -d --build` and open [Web Studio on this computer](http://127.0.0.1:2102/). The default binding is loopback. Use a supported Docker version with Engine 28 or newer. [Docker documents a localhost exposure issue on older engines](https://docs.docker.com/engine/network/port-publishing/).
+
+To share on the lab LAN, put these lines in a file named `.env` next to `compose.yaml`. Replace the example address with the workstation's own LAN IPv4 address (check `ipconfig` on Windows). Reserve that address in DHCP if it should stay fixed.
+
+```dotenv
+FLOWCYTO_BIND=192.168.123.18
+FLOWCYTO_PORT=2102
+```
+
+Run `docker compose up -d --build` again, then `docker compose ps`. Once healthy, open `http://192.168.123.18:2102/` from another lab computer using the configured address. A specific LAN binding replaces the localhost binding. Stop with `docker compose down`. After updating the source, repeat the build command. Keep Docker running and the workstation awake.
+
+**Network access.** Anyone who can reach the port can open the app. Restrict inbound TCP access to the trusted lab subnet with the workstation firewall. Do not forward this port on your router. Plain HTTP lets someone on the network tamper with the app delivered to browsers. For sensitive work, keep the default loopback binding and use a trusted HTTPS reverse proxy with lab authentication, or use an approved private network with equivalent protections.
+
+**Local imports.** The lab build checks the combined size of each selection or drop before reading files. The limit is **500 MB (500,000,000 bytes) per import**, including accompanying workspaces. You can append more samples in a later import. Large datasets can use several times their file size in browser memory. Save frequently and use smaller batches on computers with limited RAM.
+
+**Separate workspaces.** The container serves static files and has no account database, upload endpoint, shared analysis process, or mounted data directory. Each user processes files in their own browser. Pop-outs synchronize in memory. The lab build skips workspace snapshots in local storage and disables the desktop bridge, SigCurve handoff, external publishing controls and GitHub installer portal. Local reports can still contain sensitive names and results.
+
+**Network controls.** Browsers load scripts, fonts and other static assets from the workstation. The lab server sends a Content Security Policy with `connect-src 'none'` for the page and its analysis worker to block API requests, WebSockets and beacons. The server accepts only GET and HEAD. These controls apply to this Docker build. They do not control browser extensions, other software on the computer or what people do with exported files. For data that must never reach the internet, restrict outbound access on the **client computers** as well as the server, or use an isolated network.
+
+Building from source requires downloading the base images and npm dependencies. Docker uses pinned image digests, the npm lockfile, disabled dependency install scripts and a network-disabled compilation step. Review updates before changing the pinned versions. A prebuilt image loaded from a local archive needs no external API for analysis.
+
+- Use separate OS accounts on shared computers. Browser profiles, history, downloads, the clipboard, open windows and shared folders can expose information to the next person. Close all windows and sign out after use.
+- Save before refreshing or closing. Keep the original data files with the saved workspace. On LAN HTTP, browsers may use Downloads instead of a folder picker and restrict clipboard access.
+- To check isolation with synthetic data after following the development setup, run `npx playwright install chromium` and `node scripts/test-lab.mjs http://192.168.123.18:2102` with the actual address.
+
+## Publish this fork on GitHub Pages
+
+In [Settings → Pages](https://github.com/science64/FlowCyto/settings/pages), set **Build and deployment → Source** to **GitHub Actions** once. Push the changes to `main` or run [Deploy GitHub Pages](https://github.com/science64/FlowCyto/actions/workflows/pages.yml) on `main`. Check [Web Studio](https://science64.github.io/FlowCyto/) and the [download portal](https://science64.github.io/FlowCyto/download/) after deployment. The repository's **About → Website** field is managed separately on GitHub.
+
+Pages serves the standard public build. Its optional SigCurve integration opens a separate third-party application and can share exported tables when selected. The Docker instructions above work independently of GitHub Pages.
+
 ## Local-First Privacy & Deterministic Gating
 
-- **Unpublished `.fcs` files never leave your machine:** Desktop, Web Studio, CLI, and `flowcyto-mcp` execute 100% locally with zero telemetry and zero cloud uploads — built for regulated and pre-publication labs.
+- **Local processing.** Web Studio reads and analyzes imported files in the browser. Review the destination before sharing reports, exports, or data with external applications and AI tools.
 - **Zero bundled `.fcs` binaries in releases:** Drop your own `.fcs`/`.lmd`/`.acs`/`.wsp`/`.xit` files or test with any public cohort from [FlowRepository](https://flowrepository.org/). The optional UI demo sandboxes are synthesized in memory from ~24 KB of procedural TypeScript code (`flowcyto-mcp --no-fixtures` starts completely blank).
 - **Customizable sample display names:** Cytometers that write numeric `$FIL` IDs (e.g. `99887766.fcs`) auto-resolve to readable disk filenames or FCS metadata (`TUBE NAME`, `SPECIMEN NAME`, `GROUPNAME`, `$SMNO`, `@SAMPLEID1`, `WELL ID`), with bulk keyword templates, prefix/suffix trimming, and inline sidebar/header rename.
 - **Verifiable 0-event-drift gating across GUI, CLI, and MCP:** Run `flowcyto verify` (or MCP `verify_reproducibility`) on any `.fcs` + `.flowcyto.json` to audit raw `fileSha256`, `datasetSha256`, canonical `recipeSha256`, repeated independent runs, `.flowcyto.json` roundtrips, and Gating-ML 2.0 XML roundtrips.
@@ -72,12 +105,12 @@
 
 | Platform | 1-Click Download / Launch | First-Time Install Guide |
 | :--- | :--- | :--- |
-| **Mac** (Apple Silicon &amp; Intel) | [**FlowCyto-macOS.dmg**](https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-macOS.dmg) | Drag **FlowCyto** to **Applications**; on macOS Sequoia allow once in **System Settings → Privacy &amp; Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/FlowCyto.app`) *(unsigned open-source app)* |
-| **Windows** (10 / 11 64-bit) | [**FlowCyto-Windows-Setup.exe**](https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-Windows-Setup.exe) | Run the installer *(if Windows SmartScreen prompts, click **More info → Run anyway**)* · [Enterprise `.msi`](https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-Windows.msi) |
-| **Linux** (x64 &amp; ARM64) | [**Ubuntu / Debian `.deb`**](https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-Linux-x64.deb) · [**`.AppImage`**](https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-Linux-x64.AppImage) | `sudo apt install ./FlowCyto-Linux-x64.deb` (for `.AppImage` on Ubuntu 24.04 install `libfuse2t64` or pass `--appimage-extract-and-run`) · [Fedora `.rpm`](https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-Linux-x64.rpm) · [ARM64 `.deb`](https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-Linux-arm64.deb) · [ARM64 `.rpm`](https://github.com/jameshyojaelee/FlowCyto/releases/latest/download/FlowCyto-Linux-arm64.rpm) *(NVIDIA DMA-BUF guard built in)* |
-| **Browser** (Zero Install) | [**Open FlowCyto Web Studio**](https://jameshyojaelee.github.io/FlowCyto/) | Runs 100% locally inside Chrome, Safari, Edge, or Firefox — your `.fcs` files never leave your computer |
+| **Mac** (Apple Silicon &amp; Intel) | [**FlowCyto-macOS.dmg**](https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-macOS.dmg) | Drag **FlowCyto** to **Applications**; on macOS Sequoia allow once in **System Settings → Privacy &amp; Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/FlowCyto.app`) *(unsigned open-source app)* |
+| **Windows** (10 / 11 64-bit) | [**FlowCyto-Windows-Setup.exe**](https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-Windows-Setup.exe) | Run the installer *(if Windows SmartScreen prompts, click **More info → Run anyway**)* · [Enterprise `.msi`](https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-Windows.msi) |
+| **Linux** (x64 &amp; ARM64) | [**Ubuntu / Debian `.deb`**](https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-Linux-x64.deb) · [**`.AppImage`**](https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-Linux-x64.AppImage) | `sudo apt install ./FlowCyto-Linux-x64.deb` (for `.AppImage` on Ubuntu 24.04 install `libfuse2t64` or pass `--appimage-extract-and-run`) · [Fedora `.rpm`](https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-Linux-x64.rpm) · [ARM64 `.deb`](https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-Linux-arm64.deb) · [ARM64 `.rpm`](https://github.com/science64/FlowCyto/releases/latest/download/FlowCyto-Linux-arm64.rpm) *(NVIDIA DMA-BUF guard built in)* |
+| **Browser** (Zero Install) | [**Open FlowCyto Web Studio**](https://science64.github.io/FlowCyto/) | Runs 100% locally inside Chrome, Safari, Edge, or Firefox — your `.fcs` files never leave your computer |
 
-Not sure which file fits your computer? Open the **[guided Download Page](https://jameshyojaelee.github.io/FlowCyto/download/)** — it picks the right installer automatically. Verify any release download with `shasum -a 256 -c SHA256SUMS.txt`.
+Not sure which file fits your computer? Open the **[guided Download Page](https://science64.github.io/FlowCyto/download/)** — it picks the right installer automatically. Verify any release download with `shasum -a 256 -c SHA256SUMS.txt`.
 
 ---
 
@@ -87,7 +120,7 @@ Every scientific operation lives once in `@flowcyto/cyto-core` and runs identica
 
 > **Setup (Node.js ≥ 20):** The CLI and MCP server (`@flowcyto/cli`, `@flowcyto/mcp-server`) are not yet published as an unscoped `npx flowcyto` npm package. Install from source in two commands (or use the Desktop app):
 > ```bash
-> git clone https://github.com/jameshyojaelee/FlowCyto.git && cd FlowCyto
+> git clone https://github.com/science64/FlowCyto.git && cd FlowCyto
 > npm install && npm run build && npm link -w @flowcyto/cli -w @flowcyto/mcp-server
 > ```
 > You can also run without global linking via `./node_modules/.bin/flowcyto`.

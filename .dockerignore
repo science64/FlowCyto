@@ -1,0 +1,18 @@
+# Send only build inputs, never the entire lab working directory.
+**
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!LICENSE
+!docker/nginx.conf
+!apps/*/package.json
+!packages/*/package.json
+!packages/cyto-*/tsconfig.json
+!packages/cyto-*/src/**/*.ts
+!apps/web/tsconfig.json
+!apps/web/vite.config.ts
+!apps/web/index.html
+!apps/web/src/**/*.ts
+!apps/web/src/**/*.tsx
+!apps/web/src/**/*.css
+!apps/web/public/flowcyto-icon.svg

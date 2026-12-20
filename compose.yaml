@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    ports:
+      - "${FLOWCYTO_BIND:-127.0.0.1}:${FLOWCYTO_PORT:-2102}:2102"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

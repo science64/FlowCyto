@@ -1,7 +1,7 @@
 declare const __APP_VERSION__: string;
 
 export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0';
-export const DOWNLOAD_PORTAL_URL = 'https://jameshyojaelee.github.io/FlowCyto/download/';
+export const DOWNLOAD_PORTAL_URL = 'https://science64.github.io/FlowCyto/download/';
 const UPDATE_CACHE_KEY = 'flowcyto:desktop-update-check';
 
 export function isNewerVersion(latestTag: string, currentVersion: string): boolean {

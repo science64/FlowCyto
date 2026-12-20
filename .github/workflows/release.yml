@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -125,7 +125,7 @@ jobs:
       tag: ${{ steps.release_tag.outputs.tag }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Resolve release tag
         id: release_tag
@@ -155,12 +155,12 @@ jobs:
 
           | Your Computer | Click This File | How to Open |
           | :--- | :--- | :--- |
-          | **Mac** (Apple Silicon & Intel) | [FlowCyto-macOS.dmg](https://github.com/jameshyojaelee/FlowCyto/releases/download/__TAG__/FlowCyto-macOS.dmg) | Drag to Applications; on macOS Sequoia allow once in **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/FlowCyto.app`) |
-          | **Windows** (10 / 11 64-bit) | [FlowCyto-Windows-Setup.exe](https://github.com/jameshyojaelee/FlowCyto/releases/download/__TAG__/FlowCyto-Windows-Setup.exe) | Run installer (click **More info → Run anyway** if SmartScreen prompts) |
-          | **Ubuntu / Debian** (x64) | [FlowCyto-Linux-x64.deb](https://github.com/jameshyojaelee/FlowCyto/releases/download/__TAG__/FlowCyto-Linux-x64.deb) | `sudo apt install ./FlowCyto-Linux-x64.deb` (or portable [`.AppImage`](https://github.com/jameshyojaelee/FlowCyto/releases/download/__TAG__/FlowCyto-Linux-x64.AppImage); on Ubuntu 24.04 install `libfuse2t64` or pass `--appimage-extract-and-run`) |
-          | **No Install (Browser)** | [Launch Web Studio](https://jameshyojaelee.github.io/FlowCyto/) | Opens directly in Chrome, Safari, Edge, or Firefox |
+          | **Mac** (Apple Silicon & Intel) | [FlowCyto-macOS.dmg](https://github.com/science64/FlowCyto/releases/download/__TAG__/FlowCyto-macOS.dmg) | Drag to Applications; on macOS Sequoia allow once in **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/FlowCyto.app`) |
+          | **Windows** (10 / 11 64-bit) | [FlowCyto-Windows-Setup.exe](https://github.com/science64/FlowCyto/releases/download/__TAG__/FlowCyto-Windows-Setup.exe) | Run installer (click **More info → Run anyway** if SmartScreen prompts) |
+          | **Ubuntu / Debian** (x64) | [FlowCyto-Linux-x64.deb](https://github.com/science64/FlowCyto/releases/download/__TAG__/FlowCyto-Linux-x64.deb) | `sudo apt install ./FlowCyto-Linux-x64.deb` (or portable [`.AppImage`](https://github.com/science64/FlowCyto/releases/download/__TAG__/FlowCyto-Linux-x64.AppImage); on Ubuntu 24.04 install `libfuse2t64` or pass `--appimage-extract-and-run`) |
+          | **No Install (Browser)** | [Launch Web Studio](https://science64.github.io/FlowCyto/) | Opens directly in Chrome, Safari, Edge, or Firefox |
 
-          Not sure? Use the **[guided Download Page](https://jameshyojaelee.github.io/FlowCyto/download/)** which picks the right installer automatically.
+          Not sure? Use the **[guided Download Page](https://science64.github.io/FlowCyto/download/)** which picks the right installer automatically.
 
           <details>
           <summary>All installers (MSI, RPM, ARM64) &amp; SHA-256 checksums</summary>
@@ -205,10 +205,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -318,7 +318,7 @@ jobs:
           fi
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact_name }}
           path: release-artifacts/*
@@ -330,7 +330,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download all installer artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist-raw
 
@@ -400,12 +400,12 @@ jobs:
 
           | Your Computer | Click This File | How to Open |
           | :--- | :--- | :--- |
-          | **Mac** (Apple Silicon & Intel) | [FlowCyto-macOS.dmg](https://github.com/jameshyojaelee/FlowCyto/releases/download/__TAG__/FlowCyto-macOS.dmg) | Drag to Applications; on macOS Sequoia allow once in **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/FlowCyto.app`) |
-          | **Windows** (10 / 11 64-bit) | [FlowCyto-Windows-Setup.exe](https://github.com/jameshyojaelee/FlowCyto/releases/download/__TAG__/FlowCyto-Windows-Setup.exe) | Run installer (click **More info → Run anyway** if SmartScreen prompts) |
-          | **Ubuntu / Debian** (x64) | [FlowCyto-Linux-x64.deb](https://github.com/jameshyojaelee/FlowCyto/releases/download/__TAG__/FlowCyto-Linux-x64.deb) | `sudo apt install ./FlowCyto-Linux-x64.deb` (or portable [`.AppImage`](https://github.com/jameshyojaelee/FlowCyto/releases/download/__TAG__/FlowCyto-Linux-x64.AppImage); on Ubuntu 24.04 install `libfuse2t64` or pass `--appimage-extract-and-run`) |
-          | **No Install (Browser)** | [Launch Web Studio](https://jameshyojaelee.github.io/FlowCyto/) | Opens directly in Chrome, Safari, Edge, or Firefox |
+          | **Mac** (Apple Silicon & Intel) | [FlowCyto-macOS.dmg](https://github.com/science64/FlowCyto/releases/download/__TAG__/FlowCyto-macOS.dmg) | Drag to Applications; on macOS Sequoia allow once in **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/FlowCyto.app`) |
+          | **Windows** (10 / 11 64-bit) | [FlowCyto-Windows-Setup.exe](https://github.com/science64/FlowCyto/releases/download/__TAG__/FlowCyto-Windows-Setup.exe) | Run installer (click **More info → Run anyway** if SmartScreen prompts) |
+          | **Ubuntu / Debian** (x64) | [FlowCyto-Linux-x64.deb](https://github.com/science64/FlowCyto/releases/download/__TAG__/FlowCyto-Linux-x64.deb) | `sudo apt install ./FlowCyto-Linux-x64.deb` (or portable [`.AppImage`](https://github.com/science64/FlowCyto/releases/download/__TAG__/FlowCyto-Linux-x64.AppImage); on Ubuntu 24.04 install `libfuse2t64` or pass `--appimage-extract-and-run`) |
+          | **No Install (Browser)** | [Launch Web Studio](https://science64.github.io/FlowCyto/) | Opens directly in Chrome, Safari, Edge, or Firefox |
 
-          Not sure? Use the **[guided Download Page](https://jameshyojaelee.github.io/FlowCyto/download/)** which picks the right installer automatically.
+          Not sure? Use the **[guided Download Page](https://science64.github.io/FlowCyto/download/)** which picks the right installer automatically.
 
           <details>
           <summary>All installers (MSI, RPM, ARM64) &amp; SHA-256 checksums</summary>

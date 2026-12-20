@@ -1,6 +1,6 @@
 # @flowcyto/mcp-server
 
-STDIO and Streamable HTTP Model Context Protocol (MCP) server (`flowcyto-mcp`) plus origin-hardened localhost `:47831` WebSocket canvas bridge for [FlowCyto](https://github.com/jameshyojaelee/FlowCyto).
+STDIO and Streamable HTTP Model Context Protocol (MCP) server (`flowcyto-mcp`) plus origin-hardened localhost `:47831` WebSocket canvas bridge for [FlowCyto](https://github.com/science64/FlowCyto).
 
 ## Usage
 

@@ -17,7 +17,7 @@ import '@fontsource/source-code-pro/500.css';
 import '@fontsource/source-code-pro/600.css';
 import '@fontsource/source-code-pro/700.css';
 import { MOD_KEY, useStudio, useWorkspace, Context, tabs, type Tab } from './store/workspaceStore';
-import { start, popout, notionEmbed } from './store/windowManager';
+import { start, popout, notionEmbed, labMode } from './store/windowManager';
 import { WorkspaceTree } from './components/WorkspaceTree';
 import { CanvasWorkspace } from './components/CanvasWorkspace';
 import { CytoPlot } from './components/plots/CytoPlot';
@@ -343,17 +343,19 @@ function Studio() {
                       </div>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    className="headerAiBtn"
-                    data-testid="header-connect-ai"
-                    title="Connect Claude, ChatGPT, Codex, Cursor, or Gemini — no API key needed"
-                    onClick={() => s.setDialog('agent')}
-                  >
-                    <Icon name="ai" size={14} />
-                    <span>Connect AI</span>
-                    {s.connected && <span className="aiLiveDot" aria-hidden />}
-                  </button>
+                  {!labMode && (
+                    <button
+                      type="button"
+                      className="headerAiBtn"
+                      data-testid="header-connect-ai"
+                      title="Connect Claude, ChatGPT, Codex, Cursor, or Gemini — no API key needed"
+                      onClick={() => s.setDialog('agent')}
+                    >
+                      <Icon name="ai" size={14} />
+                      <span>Connect AI</span>
+                      {s.connected && <span className="aiLiveDot" aria-hidden />}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="cmdTrigger"

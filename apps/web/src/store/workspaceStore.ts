@@ -7,6 +7,7 @@ import {
   update,
   query,
   openWindow,
+  labMode,
   popout,
   notionEmbed,
   onSyncConflict,
@@ -42,6 +43,7 @@ function resolveFontPreset(raw?: string | null): FontPreset {
 }
 function useFontPreset(): [FontPreset, (preset: FontPreset) => void] {
   const [preset, setPresetState] = useState<FontPreset>(() => {
+    if (labMode) return 'native';
     try {
       return resolveFontPreset(localStorage.getItem(FONT_STORAGE_KEY));
     } catch {
@@ -52,6 +54,7 @@ function useFontPreset(): [FontPreset, (preset: FontPreset) => void] {
     document.documentElement.dataset.fontPreset = preset;
   }, [preset]);
   useEffect(() => {
+    if (labMode) return;
     const onStorage = (e: StorageEvent) => {
       if (e.key === FONT_STORAGE_KEY) setPresetState(resolveFontPreset(e.newValue));
     };
@@ -75,6 +78,7 @@ function useFontPreset(): [FontPreset, (preset: FontPreset) => void] {
   const setPreset = (next: FontPreset) => {
     const resolved = resolveFontPreset(next);
     setPresetState(resolved);
+    if (labMode) return;
     try {
       localStorage.setItem(FONT_STORAGE_KEY, resolved);
     } catch {
@@ -901,9 +905,14 @@ export function useWorkspace() {
     mode: 'replace' | 'append' = 'replace',
   ) =>
     task(async () => {
+      // Check the entire selection before any File.arrayBuffer() starts allocating.
+      const selected = Array.from(files);
+      if (labMode && selected.reduce((total, file) => total + file.size, 0) > 500_000_000) {
+        throw Error('Import exceeds 500 MB. Choose fewer or smaller files and try again.');
+      }
       await importFiles(
         await Promise.all(
-          Array.from(files, async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })),
+          selected.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })),
         ),
         source,
         mode,
@@ -1083,7 +1092,7 @@ export function useWorkspace() {
   const handler = useRef(remote);
   handler.current = remote;
   useEffect(() => {
-    if (popout) return;
+    if (labMode || popout) return;
     let ws: WebSocket | undefined,
       t: number,
       disposed = false;

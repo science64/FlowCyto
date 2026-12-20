@@ -8,13 +8,17 @@ on:
       - 'apps/web/**'
       - 'packages/cyto-core/**'
       - 'packages/cyto-data/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.base.json'
+      - 'apps/desktop/package.json'
+      - 'packages/cli/package.json'
+      - 'packages/mcp-server/package.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -23,12 +27,26 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
+      - name: Check GitHub Pages publishing source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" != workflow ]]; then
+            echo "::error::Select GitHub Actions under Settings > Pages > Build and deployment, then rerun this workflow. https://github.com/$GITHUB_REPOSITORY/settings/pages"
+            exit 1
+          fi
+
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -39,18 +57,20 @@ jobs:
       - name: Build FlowCyto Web Studio and Download Portal
         run: npm run build -w @flowcyto/cyto-data -w @flowcyto/cyto-core -w @flowcyto/web
 
-      - name: Prepare Pages artifact
-        run: touch apps/web/dist/.nojekyll
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Verify Studio and download portal
+        run: |
+          test -s apps/web/dist/index.html
+          test -s apps/web/dist/download/index.html
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -59,4 +79,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

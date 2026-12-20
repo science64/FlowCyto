@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { buildNotionEmbedUrl } from '@flowcyto/cyto-core';
 import { useStudio } from '../store/workspaceStore';
+import { labMode } from '../store/windowManager';
 import { run, useResult } from '../store/compute';
 import { Icon, Modal, save } from './UI';
 
@@ -48,9 +49,9 @@ export function NotionModal({ close }: { close: () => void }) {
     !/^(localhost|127\.0\.0\.1|\[::1\]|tauri\.localhost)$/i.test(window.location.hostname);
   const origin = isPublicWebOrigin
     ? window.location.origin + window.location.pathname
-    : 'https://jameshyojaelee.github.io/FlowCyto/';
+    : 'https://science64.github.io/FlowCyto/';
 
-  const embedDisabled = isLocal || hasCustomDemoEdits;
+  const embedDisabled = labMode || isLocal || hasCustomDemoEdits;
   const embedUrl = embedDisabled
     ? undefined
     : buildNotionEmbedUrl(origin, {
@@ -102,7 +103,7 @@ export function NotionModal({ close }: { close: () => void }) {
 
   async function copyText(text: string, label: string) {
     try {
-      await navigator.clipboard?.writeText(text);
+      await navigator.clipboard.writeText(text);
       s.notify(label);
     } catch {
       s.notify('Clipboard unavailable in this browser context', 'warn');
@@ -110,22 +111,22 @@ export function NotionModal({ close }: { close: () => void }) {
   }
 
   return (
-    <Modal id="notion-modal" title="Notion ELN Report & Embed" close={close}>
+    <Modal id="notion-modal" title={labMode ? 'Export local report' : 'Notion ELN Report & Embed'} close={close}>
       <p>
-        Export clean Notion Markdown, REST API JSON blocks, or a live interactive <code>?embed=notion</code>{' '}
-        block for your Electronic Lab Notebook.{' '}
+        {labMode ? 'Download your report as Markdown or JSON. Keep the saved files private.' : 'Export Notion Markdown or REST API JSON blocks for your Electronic Lab Notebook.'}
+        {!labMode && ' Unedited demo datasets also support live embeds.'}{' '}
         <span className="smallText">
           ({s.exclude ? 'QC-filtered events' : 'All events'})
         </span>
       </p>
-      {isLocal && (
+      {!labMode && isLocal && (
         <div className="warnBanner" role="note" data-testid="notion-local-warning">
           <strong>Local files stay on your computer:</strong> live <code>?embed=notion</code> URLs only render
           built-in demo datasets. Use <strong>Copy for Notion</strong>, <strong>Download .notion.json</strong>,
           or the CLI publish command below with <code>--plots</code> to attach static figures of your data.
         </div>
       )}
-      {hasCustomDemoEdits && (
+      {!labMode && hasCustomDemoEdits && (
         <div className="infoBanner" role="note" data-testid="notion-custom-warning">
           <strong>Live embed disabled for edited/promoted gates:</strong> a <code>?embed=notion</code> URL only
           loads unmodified built-in demo gates and cannot reproduce your custom edits or promoted clusters. Use{' '}
@@ -138,27 +139,31 @@ export function NotionModal({ close }: { close: () => void }) {
           Report title
           <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Report title" />
         </label>
-        <label>
-          Target
-          <select
-            aria-label="Notion target type"
-            value={targetType}
-            onChange={(e) => setTargetType(e.target.value as 'parentPageId' | 'databaseId' | 'appendToPageId')}
-          >
-            <option value="parentPageId">Parent Page</option>
-            <option value="databaseId">Database Row</option>
-            <option value="appendToPageId">Append to Page</option>
-          </select>
-        </label>
-        <label>
-          Notion Page / DB ID or URL
-          <input
-            value={targetId}
-            onChange={(e) => setTargetId(e.target.value)}
-            placeholder="Paste Notion URL or 32-char ID (optional)"
-            aria-label="Notion ID"
-          />
-        </label>
+        {!labMode && (
+          <>
+            <label>
+              Target
+              <select
+                aria-label="Notion target type"
+                value={targetType}
+                onChange={(e) => setTargetType(e.target.value as 'parentPageId' | 'databaseId' | 'appendToPageId')}
+              >
+                <option value="parentPageId">Parent Page</option>
+                <option value="databaseId">Database Row</option>
+                <option value="appendToPageId">Append to Page</option>
+              </select>
+            </label>
+            <label>
+              Notion Page / DB ID or URL
+              <input
+                value={targetId}
+                onChange={(e) => setTargetId(e.target.value)}
+                placeholder="Paste Notion URL or 32-char ID (optional)"
+                aria-label="Notion ID"
+              />
+            </label>
+          </>
+        )}
         <label>
           Experiment notes
           <input
@@ -203,7 +208,7 @@ export function NotionModal({ close }: { close: () => void }) {
           onClick={() => report.value && void copyText(report.value.markdown, 'Copied Notion Markdown')}
         >
           <Icon name="check" size={14} />
-          Copy for Notion
+          {labMode ? 'Copy Markdown' : 'Copy for Notion'}
         </button>
         <button
           type="button"
@@ -229,35 +234,39 @@ export function NotionModal({ close }: { close: () => void }) {
         >
           Download .notion.json
         </button>
-        <button
-          type="button"
-          data-testid="notion-copy-embed"
-          disabled={embedDisabled || !embedUrl || Boolean(report.error)}
-          title={
-            isLocal
-              ? 'Disabled for local FCS files — live embeds only support built-in demo datasets'
-              : hasCustomDemoEdits
-                ? 'Disabled because custom or promoted gates cannot be reproduced in a stateless demo embed URL'
-                : 'Copy interactive ?embed=notion URL (demo dataset)'
-          }
-          onClick={() => embedUrl && void copyText(embedUrl, 'Copied Notion embed URL')}
-        >
-          {isLocal ? 'Embed URL (Demo Only)' : hasCustomDemoEdits ? 'Embed URL (Unmodified Demo Only)' : 'Copy Embed URL'}
-        </button>
-      </div>
-      <div className="notionCliBox">
-        <div className="row spread">
-          <span className="smallText">Direct CLI / Agent Publish Command (uses exported NOTION_TOKEN)</span>
+        {!labMode && (
           <button
             type="button"
-            className="flat"
-            onClick={() => void copyText(cliCmd, 'Copied CLI publish command')}
+            data-testid="notion-copy-embed"
+            disabled={embedDisabled || !embedUrl || Boolean(report.error)}
+            title={
+              isLocal
+                ? 'Disabled for local FCS files — live embeds only support built-in demo datasets'
+                : hasCustomDemoEdits
+                  ? 'Disabled because custom or promoted gates cannot be reproduced in a stateless demo embed URL'
+                  : 'Copy interactive ?embed=notion URL (demo dataset)'
+            }
+            onClick={() => embedUrl && void copyText(embedUrl, 'Copied Notion embed URL')}
           >
-            Copy command
+            {isLocal ? 'Embed URL (Demo Only)' : hasCustomDemoEdits ? 'Embed URL (Unmodified Demo Only)' : 'Copy Embed URL'}
           </button>
-        </div>
-        <code>{cliCmd}</code>
+        )}
       </div>
+      {!labMode && (
+        <div className="notionCliBox">
+          <div className="row spread">
+            <span className="smallText">Direct CLI / Agent Publish Command (uses exported NOTION_TOKEN)</span>
+            <button
+              type="button"
+              className="flat"
+              onClick={() => void copyText(cliCmd, 'Copied CLI publish command')}
+            >
+              Copy command
+            </button>
+          </div>
+          <code>{cliCmd}</code>
+        </div>
+      )}
     </Modal>
   );
 }

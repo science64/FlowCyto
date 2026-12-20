@@ -44,13 +44,19 @@ const key = 'flowcyto:live-state-snapshot';
 const uniqueId = () =>
   Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join('-');
 const senderId = uniqueId();
-export const query = new URLSearchParams(globalThis.location?.search);
+export const labMode = import.meta.env.MODE === 'lab';
+// Keep lab pop-out parameters (including gate and channel names) off the server.
+const fragment = globalThis.location?.hash;
+export const query = new URLSearchParams(
+  labMode && fragment?.startsWith('#view=popout&') ? fragment.slice(1) : globalThis.location?.search,
+);
 export const popout =
   query.get('view') === 'popout' ? (query.get('mode') === 'strategy' ? 'strategy' : 'plot') : null;
 export const notionEmbed = query.get('embed') === 'notion';
+const labSession = labMode ? (popout && query.get('session')) || uniqueId() : undefined;
 const channel =
   typeof window !== 'undefined' && typeof BroadcastChannel === 'function'
-    ? new BroadcastChannel('flowcyto-sync-v1')
+    ? new BroadcastChannel(labMode ? 'flowcyto-sync-' + labSession : 'flowcyto-sync-v1')
     : null;
 const native = globalThis.window?.__TAURI__;
 const listeners = new Set<() => void>();
@@ -81,6 +87,7 @@ function render(next: State) {
   listeners.forEach((fn) => fn());
 }
 function save(payload: Snapshot) {
+  if (labMode) return;
   try {
     localStorage.setItem(key, JSON.stringify(payload));
   } catch {
@@ -288,14 +295,14 @@ export function update(changes: Partial<State>, drag = false): boolean {
 
 export async function start() {
   let saved: Snapshot | undefined;
-  if (popout) {
+  if (popout && !labMode) {
     try {
       saved = JSON.parse(localStorage.getItem(key) ?? 'null');
     } catch {
       /* Request a fresh copy below. */
     }
   }
-  session = query.get('session') ?? saved?.session ?? uniqueId();
+  session = labSession ?? query.get('session') ?? saved?.session ?? uniqueId();
   const onMessage = (payload: WindowMessage) => {
     void receive(payload).catch((error) => console.error('Window synchronization failed', error));
   };
@@ -420,7 +427,8 @@ export async function openWindow(
   const title = (targetSample?.name ?? 'Sample') + (mode === 'plot' ? ' · Graph' : ' · Gating Strategy');
   if (native) await native.core.invoke('open_plot_window', { label, title, query, width, height });
   else {
-    const win = window.open('?' + query, label, 'width=' + width + ',height=' + height + ',resizable=yes');
+    const url = (labMode ? '#' : '?') + query;
+    const win = window.open(url, label, 'width=' + width + ',height=' + height + ',resizable=yes');
     if (!win) throw Error('Allow pop-up windows for FlowCyto to open the graph.');
     opened.set(label, win);
   }

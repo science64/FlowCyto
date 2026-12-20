@@ -1546,7 +1546,7 @@ pub mod commands {
         require_main_window(&window)?;
         tauri::async_runtime::spawn_blocking(|| {
             const RELEASE_API: &str =
-                "https://api.github.com/repos/jameshyojaelee/FlowCyto/releases/latest";
+                "https://api.github.com/repos/science64/FlowCyto/releases/latest";
             let mut cmd = std::process::Command::new("curl");
             cmd.args([
                 "-fsSL",
@@ -1589,7 +1589,7 @@ pub mod commands {
     #[tauri::command]
     pub fn open_download_page(window: tauri::WebviewWindow) -> Result<(), String> {
         require_main_window(&window)?;
-        const DOWNLOAD_URL: &str = "https://jameshyojaelee.github.io/FlowCyto/download/";
+        const DOWNLOAD_URL: &str = "https://science64.github.io/FlowCyto/download/";
         #[cfg(target_os = "macos")]
         let status = std::process::Command::new("open").arg(DOWNLOAD_URL).spawn();
         #[cfg(target_os = "windows")]

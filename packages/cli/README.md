@@ -1,6 +1,6 @@
 # @flowcyto/cli
 
-Full-parity headless command-line interface (`flowcyto`) for [FlowCyto](https://github.com/jameshyojaelee/FlowCyto) with `--json`, `--sync`, HPC batch templates, Git diff drivers, and AI agent config installers.
+Full-parity headless command-line interface (`flowcyto`) for [FlowCyto](https://github.com/science64/FlowCyto) with `--json`, `--sync`, HPC batch templates, Git diff drivers, and AI agent config installers.
 
 ## Usage
 

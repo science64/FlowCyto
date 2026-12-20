@@ -5,12 +5,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jameshyojaelee/FlowCyto.git",
+    "url": "https://github.com/science64/FlowCyto.git",
     "directory": "packages/cyto-data"
   },
-  "homepage": "https://github.com/jameshyojaelee/FlowCyto#readme",
+  "homepage": "https://github.com/science64/FlowCyto#readme",
   "bugs": {
-    "url": "https://github.com/jameshyojaelee/FlowCyto/issues"
+    "url": "https://github.com/science64/FlowCyto/issues"
   },
   "publishConfig": {
     "access": "public"

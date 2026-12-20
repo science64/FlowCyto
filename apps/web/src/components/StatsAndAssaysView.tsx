@@ -2,6 +2,7 @@ import type { jobs } from '../workers/engine';
 import { useState } from 'react';
 import * as c from '@flowcyto/cyto-core';
 import { useStudio } from '../store/workspaceStore';
+import { labMode } from '../store/windowManager';
 import { run, useResult } from '../store/compute';
 
 import { Channel, Icon, num, save } from './UI';
@@ -281,20 +282,22 @@ export function StatsAndAssaysView() {
         <section className="card blockPanel">
           <div className="row wrap">
             <h2>Group · {s.exclude ? 'QC retained' : 'All events'}</h2>
-            <button
-              type="button"
-              className="primary"
-              data-testid="send-to-sigcurve-batch"
-              disabled={!group.value || sigcurveBusy}
-              title={
-                alreadySynced
-                  ? 'Live-update SigCurve tables in-place while preserving plot styles and significance brackets'
-                  : 'Send % Parent and MFI tables directly to SigCurve for publication-ready statistics & plots'
-              }
-              onClick={() => void sendToSigCurve()}
-            >
-              {alreadySynced ? 'Sync to SigCurve ↻' : 'Send to SigCurve →'}
-            </button>
+            {!labMode && (
+              <button
+                type="button"
+                className="primary"
+                data-testid="send-to-sigcurve-batch"
+                disabled={!group.value || sigcurveBusy}
+                title={
+                  alreadySynced
+                    ? 'Live-update SigCurve tables in-place while preserving plot styles and significance brackets'
+                    : 'Send % Parent and MFI tables directly to SigCurve for publication-ready statistics & plots'
+                }
+                onClick={() => void sendToSigCurve()}
+              >
+                {alreadySynced ? 'Sync to SigCurve ↻' : 'Send to SigCurve →'}
+              </button>
+            )}
             {(['csv', 'prism'] as const).map((format) => (
               <button
                 key={format}
@@ -345,20 +348,22 @@ export function StatsAndAssaysView() {
       ) : (
         <>
           <div className="row wrap">
-            <button
-              type="button"
-              className="primary"
-              data-testid="send-to-sigcurve"
-              disabled={!value || sigcurveBusy}
-              title={
-                alreadySynced
-                  ? 'Live-update SigCurve tables in-place while preserving plot styles and significance brackets'
-                  : 'Send % Parent and MFI tables directly to SigCurve for publication-ready statistics & plots'
-              }
-              onClick={() => void sendToSigCurve()}
-            >
-              {alreadySynced ? 'Sync to SigCurve ↻' : 'Send to SigCurve →'}
-            </button>
+            {!labMode && (
+              <button
+                type="button"
+                className="primary"
+                data-testid="send-to-sigcurve"
+                disabled={!value || sigcurveBusy}
+                title={
+                  alreadySynced
+                    ? 'Live-update SigCurve tables in-place while preserving plot styles and significance brackets'
+                    : 'Send % Parent and MFI tables directly to SigCurve for publication-ready statistics & plots'
+                }
+                onClick={() => void sendToSigCurve()}
+              >
+                {alreadySynced ? 'Sync to SigCurve ↻' : 'Send to SigCurve →'}
+              </button>
+            )}
             {Object.entries(exports).map(([k, fn]) => {
               const scopeTitle: Record<string, string> = {
                 'Tidy CSV': 'Export all population stats (% Parent, MFI, rSD) for the active sample with displayed QC filter',
@@ -377,7 +382,7 @@ export function StatsAndAssaysView() {
             })}
             <button data-testid="export-notion" onClick={() => s.setDialog('notion')}>
               <Icon name="export" size={14} />
-              Notion Report
+              {labMode ? 'Export local report' : 'Notion Report'}
             </button>
           </div>
           <p className="smallText">
