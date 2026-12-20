@@ -74,15 +74,10 @@ Building from source requires downloading the base images and npm dependencies. 
 - Save before refreshing or closing. Keep the original data files with the saved workspace. On LAN HTTP, browsers may use Downloads instead of a folder picker and restrict clipboard access.
 - To check isolation with synthetic data after following the development setup, run `npx playwright install chromium` and `node scripts/test-lab.mjs http://192.168.123.18:2102` with the actual address.
 
-## Publish this fork on GitHub Pages
-
-In [Settings → Pages](https://github.com/science64/FlowCyto/settings/pages), set **Build and deployment → Source** to **GitHub Actions** once. Push the changes to `main` or run [Deploy GitHub Pages](https://github.com/science64/FlowCyto/actions/workflows/pages.yml) on `main`. Check [Web Studio](https://science64.github.io/FlowCyto/) and the [download portal](https://science64.github.io/FlowCyto/download/) after deployment. The repository's **About → Website** field is managed separately on GitHub.
-
-Pages serves the standard public build. Its optional SigCurve integration opens a separate third-party application and can share exported tables when selected. The Docker instructions above work independently of GitHub Pages.
-
 ## Local-First Privacy & Deterministic Gating
 
 - **Local processing.** Web Studio reads and analyzes imported files in the browser. Review the destination before sharing reports, exports, or data with external applications and AI tools.
+- **Optional sharing.** The public Web Studio can open SigCurve, a third-party application, and share exported tables when you choose to send them. The Docker lab build disables this integration.
 - **Zero bundled `.fcs` binaries in releases:** Drop your own `.fcs`/`.lmd`/`.acs`/`.wsp`/`.xit` files or test with any public cohort from [FlowRepository](https://flowrepository.org/). The optional UI demo sandboxes are synthesized in memory from ~24 KB of procedural TypeScript code (`flowcyto-mcp --no-fixtures` starts completely blank).
 - **Customizable sample display names:** Cytometers that write numeric `$FIL` IDs (e.g. `99887766.fcs`) auto-resolve to readable disk filenames or FCS metadata (`TUBE NAME`, `SPECIMEN NAME`, `GROUPNAME`, `$SMNO`, `@SAMPLEID1`, `WELL ID`), with bulk keyword templates, prefix/suffix trimming, and inline sidebar/header rename.
 - **Verifiable 0-event-drift gating across GUI, CLI, and MCP:** Run `flowcyto verify` (or MCP `verify_reproducibility`) on any `.fcs` + `.flowcyto.json` to audit raw `fileSha256`, `datasetSha256`, canonical `recipeSha256`, repeated independent runs, `.flowcyto.json` roundtrips, and Gating-ML 2.0 XML roundtrips.
@@ -130,7 +125,7 @@ Every scientific operation lives once in `@flowcyto/cyto-core` and runs identica
 flowcyto inspect PBMC_Healthy_Donor1.fcs --ascii --x FSC-A --y SSC-A
 flowcyto inspect PBMC_Healthy_Donor1.fcs --json
 
-# PeacoQC time-series QC (deterministic exit code 3 on failure for CI / Nextflow / Snakemake)
+# PeacoQC time-series QC (exit code 3 on failure for automated pipelines)
 flowcyto qc *.fcs --min-good 0.85 --json
 
 # Compensate conventional panels or unmix full-spectrum data with Autofluorescence extraction
